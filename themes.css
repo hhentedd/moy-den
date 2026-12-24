@@ -1,0 +1,144 @@
+/* Стили оформления. Первый блок задаёт «Изумруд» и все значения по умолчанию, остальные меняют только своё.
+   Значение initial у --col1 и --oi означает «возьми цвет самого трекера». */
+:root,[data-style]{
+  color-scheme:dark;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Manrope","Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --hw:800; --h2w:700; --nw:700; --dots:block; --plain:none; --pre:""; --ts:none; --ls:normal; --mvs:19px;
+  --r:24px; --r2:18px; --r3:14px; --pill:22px; --tick:50%; --hb:0; --bw:1px; --barh:9px;
+  --bg:#06281d;
+  --page:radial-gradient(110% 46% at 82% -4%,#1c7a58 0,#1c7a5800 70%),radial-gradient(90% 40% at 0 104%,#12573f 0,#12573f00 75%),linear-gradient(#0a3d2c,#06281d 45%,#041e16);
+  --status:linear-gradient(#06281df2 74%,#06281d00); --so:0;
+  --ink:#f3fff9; --soft:#b9dfcf; --faint:#9ccab7; --warn:#ffc3a0; --bad:#ffc2cf; --accent:#9ff0d6;
+  --line:#c8ffe626; --well:#d7fff014; --fill:#d7fff01c; --fill2:#d7fff030; --edge:#d7fff040; --ring:#d7fff0a6;
+  --card:radial-gradient(95% 75% at 100% 108%,#33966f80 0,#33966f00 72%),radial-gradient(70% 45% at 8% -8%,#2a86638f 0,#2a866300 80%),linear-gradient(165deg,#17614699,#0d4231 45%,#0b3a2b);
+  --card-edge:#cfffe93b; --card-shadow:inset 0 1px 0 #e9fff626,0 10px 24px #00140d40;
+  --hi:#f0fff9; --hi-ink:#07382a; --glow:0 0 14px #c9fff099;
+  --main:linear-gradient(#f0fff9,#a9f3db); --main-ink:#06301f; --main-edge:#e9fff6; --main-glow:0 0 22px #9ff0d666;
+  --track:#d7fff02e; --barfill:linear-gradient(90deg,#c9fff0,#fff); --mark:#fff; --area:#9ff0d626; --heat:#dffff2; --heat-ink:#06301f; --band:#9ff0d626; --band-edge:#9ff0d699;
+  --tab:#0c4431e0; --tab-edge:#d7fff038; --tab-shadow:0 14px 34px #00140d99; --sheet:linear-gradient(#12533d,#0a3628 40%,#08301f); --sheet-top:#12533d; --dim:#00140dad;
+  --col1:#fff; --om:100%; --oi:#07382a; --oshadow:45%; --obw:0px;
+  --mint:#9ff0d6; --sky:#7fd4ff; --lilac:#c1baff; --rose:#ffa3ba; --peach:#ffc3a0; --sand:#f3d38c; --lime:#c8f08a;
+  --p1:#fff; --p2:#9ff0d6; --p3:#7fd4ff; --p4:#f3d38c;
+  --f1:#8f7bff; --f2:#4fb4ff; --f3:#5fe3a6; --f4:#ffc04d; --f5:#ff7fc4; --fink:#0b2b20; --gloss:1; --facesvg:block; --ascii:none;
+  --gl:#e8fff6; --gs:#fff; --w1:#5fd3f5; --w2:#1f9fd6; --w3:#8ff0ff; --wt:#c9f6ff; --s1:#fbe7b4; --s2:#d9a955; --gg:#8ff3ff;
+  --sky1:#4fb99a; --sky2:#d9fbe9; --far:#8fd3bb; --mid:#4ba685; --near:#176548; --cap:#fff; --orb:#fffbe6; --night:#03160f; --hx:42%;
+}
+
+/* Ягода: розовое стекло, как в ролике */
+[data-style=berry]{
+  --bg:#4d0a2e;
+  --page:radial-gradient(110% 46% at 82% -4%,#c93a84 0,#c93a8400 70%),radial-gradient(90% 40% at 0 104%,#9c2766 0,#9c276600 75%),linear-gradient(#8a1654,#630e3b 45%,#4d0a2e);
+  --status:linear-gradient(#630e3bf2 74%,#630e3b00);
+  --ink:#fff7fb; --soft:#fbd8e7; --faint:#f0bdd3; --warn:#ffd9a8; --bad:#ffd3dc; --accent:#ffc4de;
+  --line:#ffe0ef30; --well:#ffe6f21a; --fill:#ffe6f224; --fill2:#ffe6f23d; --edge:#ffe6f252; --ring:#ffe6f2b8;
+  --card:radial-gradient(95% 75% at 100% 108%,#d8569a80 0,#d8569a00 72%),radial-gradient(70% 45% at 8% -8%,#cf4a908f 0,#cf4a9000 80%),linear-gradient(165deg,#a82a6b99,#861a53 45%,#76154a);
+  --card-edge:#ffd9ea52; --card-shadow:inset 0 1px 0 #fff0f738,0 10px 24px #2a001640;
+  --hi:#fff5fa; --hi-ink:#6b0f3f; --glow:0 0 14px #ffd3e899;
+  --main:linear-gradient(#fff5fa,#ffc4de); --main-ink:#5c0a36; --main-edge:#fff0f7; --main-glow:0 0 22px #ff9ccb66;
+  --track:#ffe6f238; --barfill:linear-gradient(90deg,#ffd6e8,#fff); --area:#ffc4de2e; --heat:#ffeaf4; --heat-ink:#5c0a36; --band:#ffc4de30; --band-edge:#ffc4dea6;
+  --tab:#7d1a50e6; --tab-edge:#ffe0ef45; --tab-shadow:0 14px 34px #2a001699; --sheet:linear-gradient(#8f1f5b,#701446 40%,#5e0f39); --sheet-top:#8f1f5b; --dim:#22000fb0;
+  --oi:#6b0f3f; --mint:#a6f3e0; --lilac:#cfc4ff; --rose:#ffb8cc; --p2:#a6f3e0; --p3:#a8dcff; --p4:#ffd99a; --fink:#4d0a2e; --gl:#fff2f8;
+  --sky1:#8f97e0; --sky2:#ffdcc6; --far:#a9b4f0; --mid:#7381d3; --near:#4b3f91; --cap:#fff0e4; --orb:#fff3da; --night:#2a0a33; --hx:36%;
+}
+
+/* Бумага: светлый ежедневник в точку, чернила и маркер */
+[data-style=paper]{
+  color-scheme:light;
+  --font:ui-serif,"New York",Georgia,"Noto Serif","DejaVu Serif",serif;
+  --hw:700; --h2w:700; --nw:600; --dots:none; --plain:inline-block;
+  --r:10px; --r2:8px; --r3:7px; --pill:9px; --tick:6px; --hb:1px; --barh:8px;
+  --bg:#eef2e8; --page:radial-gradient(circle at 1.500px 1.500px,#a9c0ac 1.100px,#a9c0ac00 1.600px) 0 0/20px 20px,#eef2e8;
+  --status:#12382a; --so:1;
+  --ink:#12332a; --soft:#44625a; --faint:#55736a; --warn:#a63d1c; --bad:#a82a3e; --accent:#1f6f50;
+  --line:#12382a29; --well:#12382a0d; --fill:#12382a12; --fill2:#ffe57a; --edge:#12382a4d; --ring:#12382a99;
+  --card:#fdfefa; --card-edge:#12382a38; --card-shadow:0 1px 0 #12382a24,0 8px 18px -10px #12382a45;
+  --hi:#12382a; --hi-ink:#fdfefa; --glow:none;
+  --main:#12382a; --main-ink:#fdfefa; --main-edge:#12382a; --main-glow:0 6px 14px -6px #12382a99;
+  --track:#12382a21; --barfill:#2c7a58; --mark:#1f6f50; --area:#1f6f501f; --heat:#1f6f50; --heat-ink:#fff; --band:#ffe57a73; --band-edge:#b99a1f;
+  --tab:#fdfefaf2; --tab-edge:#12382a45; --tab-shadow:0 10px 26px #12382a33; --sheet:#fdfefa; --sheet-top:#fdfefa; --dim:#12332a80;
+  --col1:initial; --om:34%; --oi:#12332a; --oshadow:0%;
+  --mint:#3f9d76; --sky:#3f87c4; --lilac:#7d6bc4; --rose:#cf5f7c; --peach:#d97b45; --sand:#c79a22; --lime:#7f9f2e;
+  --p1:#12382a; --p2:#3f9d76; --p3:#3f87c4; --p4:#c79a22;
+  --f1:#a99bea; --f2:#8cc0ea; --f3:#9bd8b4; --f4:#f6cf66; --f5:#f3a3c0; --fink:#12332a; --gloss:0;
+  --gl:#12382a; --gs:#12382a40; --w1:#8cc7ee; --w2:#5aa6dc; --w3:#a9d8f5; --wt:#d5edfb; --s1:#f0d48a; --s2:#d9ab4c; --gg:#12382a40;
+  --sky1:#c4dccb; --sky2:#f6faf1; --far:#a9c6b0; --mid:#7ea58b; --near:#47735a; --cap:#fff; --orb:#f0bb3e; --night:#5f8a93; --hx:62%;
+}
+
+/* Полночь: чистый чёрный, тонкие цифры, почти без цвета */
+[data-style=midnight]{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,"Segoe UI","Noto Sans",sans-serif;
+  --hw:300; --h2w:500; --nw:200; --dots:none; --plain:inline-block;
+  --r:26px; --r2:20px; --barh:4px;
+  --bg:#000; --page:#000; --status:linear-gradient(#000 74%,#0000);
+  --ink:#f4f6f8; --soft:#a7b0b8; --faint:#8b949c; --warn:#e8c08a; --bad:#eba3ae; --accent:#cfdbe8;
+  --line:#ffffff17; --well:#ffffff0b; --fill:#ffffff12; --fill2:#ffffff26; --edge:#ffffff26; --ring:#ffffff70;
+  --card:#0e1012; --card-edge:#ffffff12; --card-shadow:none;
+  --hi:#f4f6f8; --hi-ink:#000; --glow:none;
+  --main:#f4f6f8; --main-ink:#000; --main-edge:#f4f6f8; --main-glow:none;
+  --track:#ffffff21; --barfill:#f4f6f8; --mark:#e6ebf0; --area:#ffffff14; --heat:#e6ebf0; --heat-ink:#000; --band:#ffffff14; --band-edge:#ffffff66;
+  --tab:#121416eb; --tab-edge:#ffffff1f; --tab-shadow:0 14px 34px #000; --sheet:#121416; --sheet-top:#121416; --dim:#000000b8;
+  --col1:initial; --om:0%; --oi:initial; --oshadow:0%; --obw:1px;
+  --mint:#a9d9c8; --sky:#a3c6e0; --lilac:#bdb8de; --rose:#deb0bb; --peach:#e0c2ae; --sand:#dccfa8; --lime:#c5d6a6;
+  --p1:#f4f6f8; --p2:#a9d9c8; --p3:#a3c6e0; --p4:#dccfa8;
+  --f1:#a79fd6; --f2:#8fb7d4; --f3:#9fcbb4; --f4:#dcc48c; --f5:#dba9bd; --fink:#0e1012; --gloss:0;
+  --gl:#dfe6ec; --w1:#a9c9de; --w2:#5f8fb0; --w3:#bcd8ea; --wt:#dcebf5; --s1:#dccfa8; --s2:#a8976a; --gg:#ffffff30;
+  --sky1:#0b0d10; --sky2:#272e35; --far:#2c333b; --mid:#191d21; --near:#0b0c0e; --cap:#98a4b0; --orb:#e8eef5; --night:#000; --hx:88%;
+}
+
+/* Терминал: старый зелёный монитор */
+[data-style=terminal]{
+  --font:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;
+  --hw:700; --h2w:600; --nw:600; --pre:"> "; --ts:0 0 7px #5bff8a4d; --ls:-.05em; --mvs:16.500px;
+  --r:0px; --r2:0px; --r3:0px; --pill:0px; --tick:0px; --barh:10px;
+  --bg:#06110a; --page:repeating-linear-gradient(#0000 0 2px,#00000052 2px 3px),radial-gradient(120% 60% at 50% 0,#123a22,#06110a 72%);
+  --status:linear-gradient(#0a1f12 74%,#0a1f1200);
+  --ink:#b4ffc8; --soft:#84dd9d; --faint:#6cc486; --warn:#ffd166; --bad:#ff9aa8; --accent:#5bff8a;
+  --line:#6fce8a40; --well:#6fce8a12; --fill:#6fce8a1c; --fill2:#6fce8a42; --edge:#6fce8a80; --ring:#6fce8a;
+  --card:#081a0fd9; --card-edge:#6fce8a73; --card-shadow:none;
+  --hi:#a8ffbf; --hi-ink:#052010; --glow:0 0 10px #5bff8a73;
+  --main:#a8ffbf; --main-ink:#052010; --main-edge:#a8ffbf; --main-glow:0 0 18px #5bff8a66;
+  --track:#6fce8a2e; --barfill:repeating-linear-gradient(90deg,#8dffab 0 6px,#8dffab00 6px 8px); --mark:#8dffab; --area:#5bff8a1f; --heat:#8dffab; --heat-ink:#052010; --band:#5bff8a24; --band-edge:#5bff8a99;
+  --tab:#081a0ff2; --tab-edge:#6fce8a80; --tab-shadow:0 0 24px #5bff8a26; --sheet:#081a0f; --sheet-top:#081a0f; --dim:#000a04c4;
+  --col1:initial; --om:0%; --oi:initial; --oshadow:0%; --obw:1px;
+  --mint:#5bff8a; --sky:#5fe0ff; --lilac:#c9a2ff; --rose:#ff8fab; --peach:#ffb872; --sand:#ffe066; --lime:#ccff66;
+  --p1:#b4ffc8; --p2:#5bff8a; --p3:#5fe0ff; --p4:#ffe066;
+  --f1:#c9a2ff; --f2:#5fe0ff; --f3:#5bff8a; --f4:#ffe066; --f5:#ff8fab; --fink:#052010; --gloss:0; --facesvg:none; --ascii:grid;
+  --gl:#8dffab; --gs:#8dffab59; --w1:#5fe0ff; --w2:#1f8fae; --w3:#8beaff; --wt:#c4f5ff; --s1:#ffe066; --s2:#b89a2c; --gg:#5bff8a40;
+  --sky1:#06110a; --sky2:#0d2a18; --far:#06110a; --mid:#06110a; --near:#06110a; --cap:#0000; --orb:#ffe066; --night:#0000; --hx:100%;
+}
+
+/* Мозаика: каждый блок своего цвета на тёмно-зелёном поле */
+[data-style=mosaic]{
+  --hw:900; --h2w:800; --nw:800; --dots:none; --plain:inline-block;
+  --r:26px; --r2:18px; --r3:14px; --pill:16px; --tick:10px; --bw:0px; --barh:10px;
+  --bg:#0f3a2b; --page:#0f3a2b; --status:linear-gradient(#0f3a2b 74%,#0f3a2b00);
+  --ink:#fbfff6; --soft:#c0ddcd; --faint:#a5c9b6; --accent:#ffd76e;
+  --card:var(--tile,#e9f8ea); --card-edge:#0000; --card-shadow:none; --glow:none;
+  --main:#ffd76e; --main-ink:#11291f; --main-edge:#ffd76e; --main-glow:none;
+  --tab:#0a2a1ff5; --tab-edge:#ffffff1f; --tab-shadow:0 14px 30px #041a1299; --sheet:#e9f8ea; --sheet-top:#e9f8ea; --dim:#04180fb8;
+  --col1:initial; --oi:initial; --oshadow:0%; --om:0%;
+  --mint:#8ef0c2; --sky:#8fd2ff; --lilac:#c9bcff; --rose:#ffabc6; --peach:#ffbf9c; --sand:#ffdf80; --lime:#d3f28a;
+  --p1:#fbfff6; --p2:#8ef0c2; --p3:#8fd2ff; --p4:#ffd76e;
+  --f1:#a08cff; --f2:#4fa8f0; --f3:#3ecb8a; --f4:#ffb82e; --f5:#ff6fae; --fink:#11291f; --gloss:0;
+  --gs:#ffffffb3; --w1:#4aa9ea; --w2:#2b86cf; --w3:#64b9f2; --wt:#d8efff; --s1:#ffb82e; --s2:#e8930c; --gg:#11291f2e;
+  --sky1:#17523d; --sky2:#1d6349; --far:#b3a4ee; --mid:#ff9d8a; --near:#8ef0c2; --cap:#0000; --orb:#ffd76e; --night:#0f3a2b; --hx:34%;
+}
+[data-style=mosaic] :is(.card,.mini,.pc,dialog){
+  color-scheme:light; --card:var(--tile,#e9f8ea); --regime:#1f7f58;
+  --ink:#11291f; --soft:#2f4a3e; --faint:#3b574a; --warn:#8a2a12; --bad:#8f1830; --accent:#11291f;
+  --line:#11291f29; --well:#11291f14; --fill:#11291f17; --fill2:#11291f2e; --edge:#11291f38; --ring:#11291f8c;
+  --hi:#11291f; --hi-ink:#fbfff6; --main:#11291f; --main-ink:#fbfff6; --main-edge:#11291f;
+  --track:#11291f29; --barfill:#11291f; --mark:#11291f; --area:#11291f1f; --heat:#11291f; --heat-ink:#fbfff6; --band:#11291f1c; --band-edge:#11291f80; --gl:#11291f; --p1:#11291f; --p2:#1f9d68; --p3:#2b7fc4; --p4:#c98300;
+}
+[data-style=mosaic] :is(.card,.mini,.pc,dialog) .orb{--ob:#11291f}
+[data-style=mosaic] [data-card=water]{--tile:#a9dcff}[data-style=mosaic] [data-card=sleep]{--tile:#cfc4ff}[data-style=mosaic] [data-card=habits]{--tile:#ffd76e}
+[data-style=mosaic] [data-card=morning]{--tile:#ffc3a6}[data-style=mosaic] [data-card=vitamins]{--tile:#ffc6dd}[data-style=mosaic] [data-card=focus]{--tile:#ffb09c}
+[data-style=mosaic] [data-card=inbox]{--tile:#d9f2b4}[data-style=mosaic] [data-card=workouts]{--tile:#9fecc6}[data-style=mosaic] [data-card=weight]{--tile:#cfe0ff}
+[data-style=mosaic] [data-card=food]{--tile:#ffe39a}[data-style=mosaic] [data-card=week]{--tile:#9fecc6}[data-style=mosaic] [data-card=book]{--tile:#ffc9a8}
+[data-style=mosaic] [data-card=study]{--tile:#d9ceff}[data-style=mosaic] [data-card=ritual]{--tile:#bccbff}[data-style=mosaic] [data-card=journal]{--tile:#ffd0e4}[data-style=mosaic] [data-card=goals]{--tile:#d9f2b4}
+[data-style=mosaic] .statcols .card:nth-child(6n+2){--tile:#cfe0ff}[data-style=mosaic] .statcols .card:nth-child(6n+3){--tile:#ffe39a}[data-style=mosaic] .statcols .card:nth-child(6n+4){--tile:#ffc9d9}
+[data-style=mosaic] .statcols .card:nth-child(6n+5){--tile:#bfeed3}[data-style=mosaic] .statcols .card:nth-child(6n){--tile:#d9ceff}
+
+/* Линии вместо заливки у пейзажа «Терминала» */
+[data-style=terminal] .scene :is(.far,.mid,.near){stroke:#6fce8a99;stroke-width:1;vector-effect:non-scaling-stroke}
+[data-style=terminal] .scene .orb{fill:none;stroke:var(--orb);stroke-width:1.500}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мой день</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Личный планер: задачи, вода, сон, привычки и свои трекеры">
+<meta name="theme-color" content="#06281d">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мой день">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+<script src="boot.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--w1)"/><stop offset=".55" stop-color="var(--w2)"/><stop offset="1" stop-color="var(--w3)"/></linearGradient>
+  <linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s2)"/></linearGradient>
+  <linearGradient id="gShine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--gs)" stop-opacity=".22"/><stop offset=".3" stop-color="var(--gs)" stop-opacity=".03"/><stop offset=".75" stop-color="var(--gs)" stop-opacity=".04"/><stop offset="1" stop-color="var(--gs)" stop-opacity=".26"/></linearGradient>
+  <radialGradient id="gGlow"><stop stop-color="var(--gg)" stop-opacity=".75"/><stop offset="1" stop-color="var(--gg)" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gFace" cx=".35" cy=".25" r=".9"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
+  <clipPath id="cGlass"><path d="M19 14 26 129q1 8 10 8h48q9 0 10-8l7-115z"/></clipPath>
+  <clipPath id="cTop"><path d="M29 18c0 41 28 48 29 68h4c1-20 29-27 29-68z"/></clipPath>
+  <clipPath id="cBot"><path d="M58 86c-1 20-29 27-29 68h62c0-41-28-48-29-68z"/></clipPath>
+</defs></svg>
+
+<nav id="tabs" aria-label="Разделы"></nav>
+<main id="view"></main>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" aria-hidden="true"></div>
+<noscript>Включи JavaScript, чтобы открыть планер.</noscript>
+
+<script src="store.js"></script>
+<script src="art.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
