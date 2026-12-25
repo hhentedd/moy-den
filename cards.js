@@ -328,6 +328,19 @@ const trackerChart = (g, keys) => {
 };
 
 /* Раздел «Настройка» */
+/* Плашка «Память»: сколько места занято всего и из чего это складывается. Числа в ui.mem готовит weigh() */
+const ROOM = 5 * 1048576;   // столько iPhone отводит сайту под записи; буква занимает 2 байта
+const bytes = n => n < 1048576 ? `${n ? Math.max(1, Math.round(n / 1024)) : 0} КБ` : `${fmt(Math.round(n / 104857.6) / 10)} МБ`;
+const recordSize = () => { try { return 2 * [KEY, KEY + '-broken'].reduce((n, k) => n + (localStorage.getItem(k) || '').length, 0); } catch (e) { return 0; } };
+function memCard() {
+  const m = ui.mem, rec = recordSize(), share = rec / ROOM * 100;
+  const part = [['Приложение', 'var(--faint)', m?.app], ['Записи', 'var(--p1)', rec], [`Запасные копии${m?.days ? `, ${m.days} ${plural(m.days, 'день', 'дня', 'дней')}` : ''}`, 'var(--p3)', m?.copies]];
+  const list = part.map(([n, c, v]) => `<div><i style="--c:${c}"></i>${n}<b>${v == null ? '…' : bytes(v)}</b></div>`).join('');
+  return `<section class="card" data-id="c-mem"><header><h2>Память</h2><span class="muted">на этом устройстве</span></header>${dots(m ? bytes(m.app + rec + m.copies) : '…')}
+    <div class="stack" aria-hidden="true">${part.map(([, c, v]) => v ? `<i style="--c:${c};--n:${v}"></i>` : '').join('')}</div><div class="legend">${list}</div>
+    <p class="muted" style="margin-top:12px">Под записи отведено 5 МБ, занято ${share < 1 ? 'меньше 1' : Math.round(share)}%.</p><div class="btns">${btn('copies', '', 'Запасные копии', '', 'calendar')}</div></section>`;
+}
+
 function setupPage() {
   const have = new Set(S.trackers.map(t => t.name)), pre = PRESETS.map((p, i) => [p, i]).filter(([p]) => !have.has(p.name));
   const line = (label, act, val) => `<div class="set"><span class="grow">${label}</span>${btn(act, '', val)}</div>`;
@@ -338,6 +351,7 @@ function setupPage() {
     ${pre.length ? `<section class="card" data-id="c-pre"><header><h2>Готовые трекеры</h2></header><div class="presets">${pre.map(([p, i]) => `<button data-id="p${i}" data-act="tracker-preset" data-arg="${i}">${orb(p.icon, p.color)}<span>${p.name}</span></button>`).join('')}</div></section>` : ''}
     <section class="card" data-id="c-goal"><header><h2>Цели</h2></header>${line('Вода в день', 'water-goal', litres(S.set.water) + ' л')}${line('План сна', 'sleep-goal', esc(S.set.bed + '–' + S.set.wake))}${line('Новый день начинается', 'day-start', pad(S.set.dayStart) + ':00')}<p class="muted" style="margin-top:8px">Если ложишься после полуночи, отметки до ${pad(S.set.dayStart)}:00 попадут в прошедший день.</p></section>
     <section class="card" data-id="c-blocks"><header><h2>Блоки на главном</h2></header>${S.order.map((id, i) => { const c = CARDS.find(x => x.id === id), on = !S.hidden[id]; return `<div class="set ${on ? '' : 'off'}" data-id="b-${id}">${ic(c.icon)}<span class="grow">${cardTitle(c)}</span><button class="icon plain" data-act="block-move" data-arg="${id}|-1" aria-label="Выше: ${c.name}" ${i ? '' : 'disabled'}>${ic('up')}</button><button class="icon plain" data-act="block-move" data-arg="${id}|1" aria-label="Ниже: ${c.name}" ${i < S.order.length - 1 ? '' : 'disabled'}>${ic('down')}</button><button class="switch" role="switch" aria-checked="${on}" data-act="block-toggle" data-arg="${id}" aria-label="Показывать: ${c.name}"></button></div>`; }).join('')}</section>
-    <section class="card" data-id="c-data"><header><h2>Мои данные</h2></header><p class="muted">Записи хранятся только на этом устройстве. Раз в неделю сохраняй копию в «Файлы», чтобы ничего не потерять и при желании перенести на другой телефон.</p><p class="muted" style="margin-top:6px">${S.backupAt ? 'Последняя копия: ' + relDay(S.backupAt) : 'Копий ещё не было'}</p><div class="btns">${btn('export', '', 'Сохранить копию', '', 'save')}${btn('import', '', 'Загрузить', '', 'open')}</div><div class="btns">${btn('reset', '', 'Стереть всё', 'ghost bad', 'trash')}</div><input id="file" type="file" accept="application/json,.json" data-change="import-file" hidden></section></div>`;
+    ${memCard()}
+    <section class="card" data-id="c-data"><header><h2>Мои данные</h2></header><p class="muted">Записи хранятся только на этом устройстве. Запасные копии за последние 7 дней приложение делает само, но вместе с иконкой удалятся и они. Раз в неделю сохраняй копию в «Файлы»: с ней можно и перейти на другой телефон.</p><p class="muted" style="margin-top:6px">${S.backupAt ? 'Последняя копия в «Файлах»: ' + relDay(S.backupAt).toLowerCase() : 'В «Файлы» копию ещё не сохраняли'}</p><div class="btns">${btn('export', '', 'Сохранить копию', '', 'save')}${btn('import', '', 'Загрузить', '', 'open')}</div><div class="btns">${btn('reset', '', 'Стереть всё', 'ghost bad', 'trash')}</div><input id="file" type="file" accept="application/json,.json" data-change="import-file" hidden></section></div>`;
 }
 const TYPES = { check: 'Привычка: да или нет', count: 'Счётчик', time: 'Время', rating: 'Оценка от 1 до 5', number: 'Число с графиком', quit: 'Бросаю: дни без срыва' };

@@ -1,5 +1,5 @@
 'use strict';
-/* Данные приложения: лежат в памяти этого устройства (localStorage), наружу не отправляются. */
+/* Данные приложения: лежат в памяти этого устройства (записи в localStorage, запасные копии в IndexedDB), наружу не отправляются. */
 const KEY = 'moy-den-v1';
 const pad = n => String(n).padStart(2, '0');
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -12,7 +12,8 @@ const lastDays = (n, k = today()) => Array.from({ length: n }, (_, i) => addDays
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
-const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const clock = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const nowHM = () => clock(Date.now());
 const sum = a => a.reduce((x, y) => x + y, 0);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
@@ -72,6 +73,8 @@ const starter = () => {
   };
 };
 
+/* Почему запись пришлось начать заново: 'empty' — её нет, 'broken' — не читается. Пока не пусто, rescue() ищет запасную копию */
+let lost = '';
 let S = load();
 
 /* Приводит сохранённое или загруженное из копии к нужному виду */
@@ -90,13 +93,77 @@ function normalize(raw) {
   ids.forEach(i => { if (!out.order.includes(i)) out.order.push(i); });
   return out;
 }
+function readable(text) { const d = JSON.parse(text); if (!d?.days) throw new Error('Это не запись «Моего дня»'); return normalize(d); }
 function load() {
-  try { const t = localStorage.getItem(KEY); return t ? normalize(JSON.parse(t)) : starter(); }
-  catch (e) { return starter(); }
+  let t = null;
+  try { t = localStorage.getItem(KEY); if (t) return readable(t); lost = 'empty'; }
+  catch (e) { lost = 'broken'; try { if (t) localStorage.setItem(KEY + '-broken', t); } catch (x) {} }
+  if (document.readyState !== 'loading') rescue();   // при запуске её позовёт DOMContentLoaded
+  return starter();
 }
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  if (lost) return true;
+  copySoon();
+  const text = JSON.stringify(S);
+  try { localStorage.setItem(KEY, text); return true; } catch (e) {}
+  try { localStorage.removeItem(KEY + '-broken'); localStorage.setItem(KEY, text); return true; }   // место могла занять отложенная нечитаемая запись
   catch (e) { return false; }
+}
+
+/* Запасные копии: по одной на день, последние 7. Лежат отдельно от основной записи (IndexedDB) и сжаты.
+   Если основная запись пропадёт или не прочитается, приложение само вернёт последнюю целую копию */
+const KEEP = 7;
+const inCopies = (mode, run) => new Promise((ok, no) => {
+  const o = indexedDB.open('moy-den', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('copies');
+  o.onerror = () => no(o.error);
+  o.onsuccess = () => {
+    const db = o.result, tx = db.transaction('copies', mode), r = run(tx.objectStore('copies'));
+    tx.oncomplete = () => { db.close(); ok(r?.result); };
+    tx.onabort = () => { db.close(); no(tx.error); };
+  };
+});
+const through = (data, Way) => new Response(new Blob([data]).stream().pipeThrough(new Way('gzip'))).arrayBuffer();
+async function pack(text) { return self.CompressionStream ? through(text, CompressionStream) : text; }
+async function unpack(data) { return typeof data === 'string' ? data : new TextDecoder().decode(await through(data, DecompressionStream)); }
+async function copies() { return (await inCopies('readonly', s => s.getAll())).sort((a, b) => a.day < b.day ? 1 : -1); }   // сначала новые
+function listCopies(ms = 3000) { return Promise.race([copies().catch(() => []), new Promise(done => setTimeout(done, ms, []))]); }   // не ждёт дольше ms
+function wipeCopies() { copied = ''; try { localStorage.removeItem(KEY + '-broken'); } catch (e) {} return inCopies('readwrite', s => s.clear()).catch(() => {}); }
+
+let copyT, copied = '', copyJob = Promise.resolve();
+function copySoon() { clearTimeout(copyT); copyT = setTimeout(copyNow, 4000); }
+function copyNow() { clearTimeout(copyT); return copyJob = copyJob.then(makeCopy).catch(() => {}); }   // не вышло — не беда, основная запись уже сохранена
+async function makeCopy() {
+  const text = JSON.stringify(S), day = today();
+  if (lost || text === copied) return;
+  const data = await pack(text);
+  await inCopies('readwrite', s => {
+    s.put({ day, at: Date.now(), data }, day);
+    const q = s.getAllKeys();
+    q.onsuccess = () => { const past = q.result.filter(k => k <= day); q.result.filter(k => k > day).concat(past.slice(0, -KEEP)).forEach(k => s.delete(k)); };
+  });
+  copied = text;
+  self.weigh?.();
+}
+async function rescue() {
+  const why = lost;
+  for (const c of await listCopies(5000)) {
+    try { S = readable(await unpack(c.data)); lost = ''; persist(); render(); return toast(`Записи не открылись. Вернул копию: ${relDay(c.day).toLowerCase()}, ${clock(c.at)}`); }
+    catch (e) {}
+  }
+  lost = ''; persist();
+  if (why === 'broken') toast('Записи не прочитались, начал заново. Старые сохранил отдельно');
+}
+document.addEventListener('DOMContentLoaded', () => { if (lost) rescue(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) copyNow(); });
+
+/* Сколько места занято, в байтах: файлы приложения (лежат на телефоне, чтобы открываться без интернета) и запасные копии */
+async function measure() {
+  let app = 0;
+  for (const name of self.caches ? (await caches.keys()).filter(n => n.startsWith('moy-den-')) : [])
+    for (const r of await (await caches.open(name)).matchAll()) app += (await r.blob()).size;
+  const list = await listCopies();
+  return { app, copies: sum(list.map(c => c.data.byteLength ?? c.data.length * 2)), days: list.length };
 }
 
 /* День начинается не в полночь, а в S.set.dayStart: отметка в 01:30 идёт в прошедший день */

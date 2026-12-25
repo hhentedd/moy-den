@@ -90,6 +90,16 @@ function render() {
   const html = `<div id="page" data-id="${ui.tab}">${{ tasks: tasksPage, stats: statsPage, setup: setupPage }[ui.tab]()}</div>`, el = $('#page');
   if (el && el.dataset.id === ui.tab) morph(el, parse(html)); else view.innerHTML = html;
   refreshSheet();
+  if (ui.tab === 'setup') weigh();
+}
+/* Место меряется в фоне: плашка «Память» обновится, когда числа будут готовы */
+let weighT;
+async function weigh() {
+  if (ui.tab !== 'setup') return;
+  const m = await self.measure?.().catch(() => null);
+  if (!m) return;
+  if (!m.app) { clearTimeout(weighT); weighT = setTimeout(weigh, 2000); }   // файлы ещё скачиваются
+  if (JSON.stringify(m) !== JSON.stringify(ui.mem)) { ui.mem = m; if (ui.tab === 'setup') render(); }
 }
 function go(tab) { ui.tab = tab; renderTabs(); view.innerHTML = ''; laid = ''; render(); scrollTo(0, 0); }
 
@@ -288,8 +298,18 @@ const A = {
   'focus-stop': () => { const T = S.timer, m = Math.floor((T.total - timerLeft()) / 60); change(() => { if (!T.rest && m) (dayw(today()).focus ||= []).push({ t: T.t, min: m }); S.timer = null; }, T.rest ? '' : m ? `Записано ${dur(m)}` : 'Меньше минуты, не записал'); awake(false); },
 
   export: exportData, import: () => $('#file').click(),
-  reset: () => openSheet('Стереть всё?', `<p>Удалятся все задачи, отметки и трекеры на этом устройстве. Сначала лучше сохранить копию.</p>${btn('export', '', 'Сохранить копию', 'wide', 'save')}${btn('reset-yes', '', 'Стереть', 'bad wide', 'trash')}`),
-  'reset-yes': () => { closeSheet(); change(() => S = starter(), 'Всё стёрто'); },
+  reset: () => openSheet('Стереть всё?', `<p>Удалятся все задачи, отметки, трекеры и запасные копии на этом устройстве. Сначала лучше сохранить копию в «Файлы».</p>${btn('export', '', 'Сохранить копию', 'wide', 'save')}${btn('reset-yes', '', 'Стереть', 'bad wide', 'trash')}`),
+  'reset-yes': () => { closeSheet(); wipeCopies(); change(() => S = starter(), 'Всё стёрто'); },
+
+  copies: async () => {
+    const l = await listCopies();
+    openSheet('Запасные копии', l.length ? `<p class="muted">Приложение делает их само, по одной на день. Выбери, к какому дню вернуться.</p>${l.map(c => `<div class="set"><span class="grow">${relDay(c.day)}<small class="muted" style="display:block">сделана в ${clock(c.at)}</small></span>${btn('copy-ask', c.day, 'Вернуть')}</div>`).join('')}` : '<p class="muted">Копий пока нет. Первая появится через несколько секунд после любой отметки.</p>');
+  },
+  'copy-ask': k => openSheet('Вернуть эти записи?', `<p>${relDay(k)}: всё станет таким, каким было в этой копии. Отметки, сделанные позже, пропадут.</p>${btn('copy-back', k, 'Вернуть', 'main wide', 'repeat')}${btn('copies', '', 'К списку копий', 'ghost wide')}`),
+  'copy-back': async k => {
+    try { const c = (await copies()).find(x => x.day === k), d = readable(await unpack(c.data)); closeSheet(); change(() => S = d, 'Записи возвращены'); }
+    catch (e) { toast('Эта копия не читается, выбери другую'); }
+  },
 };
 
 /* Поля, которые сохраняются сразу */
@@ -382,7 +402,7 @@ document.addEventListener('touchend', e => {
 /* Возврат в приложение: новый день, экран, клавиатура */
 function wakeUp() { const t = today(); if (ui.seen !== t) { if (ui.day === ui.seen) ui.day = t; ui.seen = t; } if (!sheet.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); if (S.timer?.endAt) awake(true); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else wakeUp(); });
-addEventListener('storage', e => { if (e.key === KEY && !sheet.open) { S = load(); render(); } });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue && !sheet.open) { S = load(); render(); } });
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => ui.tab === 'today' && laid !== layoutKey() && render(), 150); });
 /* Клавиатура iPhone перекрывает низ экрана: поднимаем шторку ровно на её высоту */
 for (const ev of ['resize', 'scroll']) visualViewport?.addEventListener(ev, () => { const v = visualViewport, h = v.scale > 1.05 ? 0 : innerHeight - v.height - v.offsetTop; sheet.style.setProperty('--kb', innerWidth < 760 && h > 120 ? Math.round(h) + 'px' : '0px'); });
