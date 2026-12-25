@@ -159,11 +159,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) copyN
 
 /* Сколько места занято, в байтах: файлы приложения (лежат на телефоне, чтобы открываться без интернета) и запасные копии */
 async function measure() {
-  let app = 0;
-  for (const name of self.caches ? (await caches.keys()).filter(n => n.startsWith('moy-den-')) : [])
+  let app = 0, version = 0;
+  for (const name of self.caches ? (await caches.keys()).filter(n => n.startsWith('moy-den-')) : []) {
+    version = Math.max(version, +name.slice(8));
     for (const r of await (await caches.open(name)).matchAll()) app += (await r.blob()).size;
+  }
   const list = await listCopies();
-  return { app, copies: sum(list.map(c => c.data.byteLength ?? c.data.length * 2)), days: list.length };
+  return { app, version, copies: sum(list.map(c => c.data.byteLength ?? c.data.length * 2)), days: list.length };
 }
 
 /* День начинается не в полночь, а в S.set.dayStart: отметка в 01:30 идёт в прошедший день */

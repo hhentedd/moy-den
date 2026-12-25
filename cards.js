@@ -334,7 +334,7 @@ const bytes = n => n < 1048576 ? `${n ? Math.max(1, Math.round(n / 1024)) : 0} �
 const recordSize = () => { try { return 2 * [KEY, KEY + '-broken'].reduce((n, k) => n + (localStorage.getItem(k) || '').length, 0); } catch (e) { return 0; } };
 function memCard() {
   const m = ui.mem, rec = recordSize(), share = rec / ROOM * 100;
-  const part = [['Приложение', 'var(--faint)', m?.app], ['Записи', 'var(--p1)', rec], [`Запасные копии${m?.days ? `, ${m.days} ${plural(m.days, 'день', 'дня', 'дней')}` : ''}`, 'var(--p3)', m?.copies]];
+  const part = [[`Приложение${m?.version ? ', версия ' + m.version : ''}`, 'var(--faint)', m?.app], ['Записи', 'var(--p1)', rec], [`Запасные копии${m?.days ? `, ${m.days} ${plural(m.days, 'день', 'дня', 'дней')}` : ''}`, 'var(--p3)', m?.copies]];
   const list = part.map(([n, c, v]) => `<div><i style="--c:${c}"></i>${n}<b>${v == null ? '…' : bytes(v)}</b></div>`).join('');
   return `<section class="card" data-id="c-mem"><header><h2>Память</h2><span class="muted">на этом устройстве</span></header>${dots(m ? bytes(m.app + rec + m.copies) : '…')}
     <div class="stack" aria-hidden="true">${part.map(([, c, v]) => v ? `<i style="--c:${c};--n:${v}"></i>` : '').join('')}</div><div class="legend">${list}</div>

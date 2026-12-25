@@ -37,19 +37,23 @@ const weekStrip = k => { const t = today(); return `<div class="week">${weekOf(k
 /* Данные живут только на телефоне, поэтому раз в две недели напоминаем о копии */
 const backupDue = () => { const t = today(), from = addDays(t, -14); return Object.keys(S.days).length >= 7 && (S.backupAt || '') < from && (S.backupAsk || '') < from; };
 const backupStrip = () => backupDue() ? `<div class="strip"><span>Пора сохранить копию записей</span><span class="row" style="gap:2px">${btn('export', '', 'Сохранить')}<button class="icon plain" style="width:38px;height:38px" data-act="backup-later" aria-label="Напомнить позже">${ic('x')}</button></span></div>` : '';
+/* Что нового: строка под неделей, пока её не откроют или не закроют. При обновлении поменять номер, слова и блок */
+const NEWS = { n: 5, text: 'Новое: плашка «Память»', tab: 'setup', block: 'c-mem' };
+const newsStrip = () => (S.set.news || 0) < NEWS.n ? `<div class="strip"><span>${NEWS.text}</span><span class="row" style="gap:2px">${btn('news', '1', 'Показать')}<button class="icon plain" style="width:38px;height:38px" data-act="news" aria-label="Скрыть">${ic('x')}</button></span></div>` : '';
+const blank = () => { const s = starter(); s.set.news = NEWS.n; return s; };   // кто начинает с чистого листа, тому всё новое
 
 function headCompact() {
   const k = ui.day, t = today(), v = Math.round(score(k) * 100), name = dayName(k);
   return `<div id="top" class="compact"><div class="hero" aria-hidden="true">${scene(new Date().getHours(), true)}</div>
     <div class="ch"><div class="cht"><h1><button data-act="pick-day" aria-label="${name || human(k)}. Выбрать другой день">${name || human(k)}${ic('down')}</button></h1><p>${NAMES[dow(k)]}${name ? ', ' + human(k) : ''}</p></div><button class="cring" data-act="card-open" data-arg="progress" aria-label="День выполнен на ${v}%">${dotRing(v / 100)}<b>${v}%</b></button></div>
-    ${weekStrip(k)}${isNight(k) ? `<p class="note">${nightNote(k)}</p>` : ''}${k !== t ? `<div class="strip"><span>${k > t ? 'Этот день впереди' : 'Отметки идут в этот день'}</span>${btn('day', t, 'К сегодня')}</div>` : backupStrip()}</div>`;
+    ${weekStrip(k)}${isNight(k) ? `<p class="note">${nightNote(k)}</p>` : ''}${k !== t ? `<div class="strip"><span>${k > t ? 'Этот день впереди' : 'Отметки идут в этот день'}</span>${btn('day', t, 'К сегодня')}</div>` : newsStrip() || backupStrip()}</div>`;
 }
 function headHTML() {
   const k = ui.day, t = today(), d = dparse(k), name = dayName(k) || NAMES[dow(k)][0].toUpperCase() + NAMES[dow(k)].slice(1);
   const left = tasksOn(k).filter(x => !isDone(x, k)).length, wl = S.set.water - waterOn(k), hl = habits().filter(h => due(h, k) && !skipped(h, k) && !tdone(h, k)).length;
   const bits = [left && `${left} ${plural(left, 'задача', 'задачи', 'задач')}`, wl > 0 && !S.hidden.water && `${litres(wl)} л воды`, hl && !S.hidden.habits && `${hl} ${plural(hl, 'привычка', 'привычки', 'привычек')}`].filter(Boolean);
   return `<div id="top"><div class="head"><div><h1>${name}</h1><p>${NAMES[dow(k)]}, ${d.getDate()} ${MON[d.getMonth()]}</p></div><div class="row" style="gap:4px">${k !== t ? btn('day', t, 'Сегодня') : ''}<button class="icon" data-act="pick-day" aria-label="Выбрать день">${ic('calendar')}</button><button class="icon" data-act="week" data-arg="-7" aria-label="Прошлая неделя">${ic('left')}</button><button class="icon" data-act="week" data-arg="7" aria-label="Следующая неделя">${ic('right')}</button></div></div>
-    ${weekStrip(k)}${backupStrip()}
+    ${weekStrip(k)}${newsStrip() || backupStrip()}
     <p class="note">${isNight(k) ? nightNote(k) + ' ' : ''}${k > t ? 'Этот день впереди, можно планировать задачи.' : bits.length ? 'Осталось: ' + bits.join(', ') + '.' : 'Всё на этот день сделано.'}</p>
     <div class="chips" role="group" aria-label="Какие блоки показать">${GROUPS.map(([id, n]) => `<button class="chip" data-act="group" data-arg="${id}" aria-pressed="${ui.group === id}">${n}</button>`).join('')}</div></div>`;
 }
@@ -112,9 +116,9 @@ function change(fn, msg) {
   render();
 }
 let toastT, undoFn;
-function toast(msg, undo) {
+function toast(msg, undo, label = 'Отменить') {
   const el = $('#toast'); undoFn = undo;
-  el.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Отменить</button>' : ''}`;
+  el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button data-act="undo">${label}</button>` : ''}`;
   (sheet.open ? sheet : document.body).append(el); void el.offsetWidth;
   el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), undo ? 6000 : 3500);
 }
@@ -221,6 +225,7 @@ const flip = (key, arg) => { const [id, k] = arg.split('|'); change(() => { cons
 const A = {
   tab: go, undo: () => { $('#toast').classList.remove('on'); undoFn?.(); }, close: stepBack, 'form-ok': submitForm, 'card-open': openCard,
   style: id => change(() => S.set.style = id), view: v => change(() => S.set.view = v), 'backup-later': () => change(() => S.backupAsk = today()),
+  news: show => { change(() => S.set.news = NEWS.n); if (show) { go(NEWS.tab); view.querySelector(`[data-id="${NEWS.block}"]`)?.scrollIntoView({ block: 'center' }); } },
   'pick-day': () => { ui.month = ui.day.slice(0, 7); openSheet('Выбери день', `<div id="cal">${calHTML()}</div>`); }, subs: id => { ui.open = ui.open === id ? '' : id; render(); }, 'more-tasks': () => { ui.more = !ui.more; render(); },
   'form-del': () => { const d = formDef.del; finish(() => change(d, 'Удалено')); },
   day: k => { ui.day = k; ui.more = false; render(); }, week: n => { ui.day = addDays(ui.day, +n); ui.more = false; render(); }, 'open-day': k => { closeSheet(); ui.day = k; ui.group = 'all'; ui.more = false; go('today'); },
@@ -299,7 +304,7 @@ const A = {
 
   export: exportData, import: () => $('#file').click(),
   reset: () => openSheet('Стереть всё?', `<p>Удалятся все задачи, отметки, трекеры и запасные копии на этом устройстве. Сначала лучше сохранить копию в «Файлы».</p>${btn('export', '', 'Сохранить копию', 'wide', 'save')}${btn('reset-yes', '', 'Стереть', 'bad wide', 'trash')}`),
-  'reset-yes': () => { closeSheet(); wipeCopies(); change(() => S = starter(), 'Всё стёрто'); },
+  'reset-yes': () => { closeSheet(); wipeCopies(); change(() => S = blank(), 'Всё стёрто'); },
 
   copies: async () => {
     const l = await listCopies();
@@ -400,8 +405,8 @@ document.addEventListener('touchend', e => {
 });
 
 /* Возврат в приложение: новый день, экран, клавиатура */
-function wakeUp() { const t = today(); if (ui.seen !== t) { if (ui.day === ui.seen) ui.day = t; ui.seen = t; } if (!sheet.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); if (S.timer?.endAt) awake(true); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else wakeUp(); });
+function wakeUp() { const t = today(); if (ui.seen !== t) { if (ui.day === ui.seen) ui.day = t; ui.seen = t; } if (!sheet.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); if (S.timer?.endAt) awake(true); lookForNew(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); if (outdated && !busy()) renew(); } else wakeUp(); });
 addEventListener('storage', e => { if (e.key === KEY && e.newValue && !sheet.open) { S = load(); render(); } });
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => ui.tab === 'today' && laid !== layoutKey() && render(), 150); });
 /* Клавиатура iPhone перекрывает низ экрана: поднимаем шторку ровно на её высоту */
@@ -409,6 +414,23 @@ for (const ev of ['resize', 'scroll']) visualViewport?.addEventListener(ev, () =
 /* Новый день наступает и в открытом приложении */
 setInterval(() => { if (!document.hidden && ui.seen !== today()) wakeUp(); }, 30000);
 
+/* Новая версия скачивается в фоне, потом sw.js пишет сюда. Экран только открыли и ещё не трогали — переходим сразу,
+   иначе предлагаем кнопкой и переходим, когда приложение свернут. Во время ввода и фокуса не мешаем */
+const sw = location.protocol.startsWith('http') ? navigator.serviceWorker : null;
+let installed = !!sw?.controller, outdated = false, touched = false, looked = Date.now();
+const busy = () => sheet.open || !!S.timer?.endAt || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+function renew() { outdated = false; persist(); location.reload(); }
+function lookForNew() { if (sw && Date.now() - looked > 36e5) { looked = Date.now(); sw.getRegistration().then(r => r?.update()).catch(() => {}); } }
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => touched = true, { capture: true, passive: true });
+sw?.addEventListener('message', e => {
+  if (e.data !== 'new-version') return;
+  e.ports[0]?.postMessage(1);
+  if (!installed) { installed = true; return; }   // это самая первая установка
+  outdated = true;
+  if (!touched && !busy()) renew(); else toast('Вышла новая версия', renew, 'Обновить');
+});
+
+if (typeof lost !== 'undefined' && lost) S = blank();
 persist(); renderTabs(); render();
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+sw?.register('sw.js').catch(() => {});
